@@ -19,7 +19,7 @@ import pandas as pd
 logger = logging.getLogger("orders_etl")
 
 # Constants & config
-DEFAULT_DB_PATH = "data/orders.db" 
+DEFAULT_DB_PATH = "data/orders.db"
 DEFAULT_CURRENCY = "USD"
 CURRENCY_RATES = {"USD": 1.0, "EUR": 1.1}
 
@@ -36,7 +36,7 @@ def parse_date(raw_date: str | None) -> str | None:
         return None
 
     cleaned = raw_date.strip()
-    if not cleaned: 
+    if not cleaned:
         return None
 
     for fmt in DATE_FORMATS:
@@ -173,12 +173,16 @@ def main(argv: list[str] | None = None) -> int:
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
-    db_path = args.db_path or get_db_path() 
+    db_path = args.db_path or get_db_path()
 
     if args.command == "load":
         total_loaded = 0
         for csv_path in args.csv_paths:
-            clean_df = transform(extract(csv_path))
+            try:
+                clean_df = transform(extract(csv_path))
+            except (FileNotFoundError, ValueError) as exc:
+                logger.error("Cannot load %s: %s", csv_path, exc)
+                return 1
             total_loaded += load(clean_df, db_path)
         if len(args.csv_paths) > 1:
             logger.info("ETL complete: %d total rows loaded from %d files into %s", total_loaded, len(args.csv_paths), db_path)
