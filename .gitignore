@@ -1,6 +1,10 @@
 .venv/
 venv/
 
+notebooks/
+.ipynb_checkpoints/
+*.ipynb
+
 __pycache__/
 *.py[cod]
 .pytest_cache/
