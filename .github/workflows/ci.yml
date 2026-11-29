@@ -30,3 +30,35 @@ jobs:
           sleep 30
           docker inspect --format '{{.State.Health.Status}}' api
           docker logs api
+
+  kubernetes:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t orders-api:local .
+      - name: Create a local Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+      - name: Load the image into the cluster
+        run: kind load docker-image orders-api:local --name chart-testing
+      - name: Apply manifests
+        run: kubectl apply -f k8s/
+      - name: Wait for the Deployment
+        run: kubectl rollout status deployment/orders-api --timeout=120s
+      - name: Call the API through the Service
+        run: |
+          kubectl get pods,svc,configmap
+          kubectl port-forward service/orders-api 8000:8000 &
+          sleep 3
+          curl -fsS localhost:8000/healthz
+          echo
+          curl -fsS localhost:8000/readyz
+          echo
+          curl -fsS localhost:8000/orders/stats | head -c 200
+      - name: Debug info if anything failed
+        if: failure()
+        run: |
+          kubectl get pods -o wide
+          kubectl describe pods
+          kubectl logs -l app=orders-api --tail=50

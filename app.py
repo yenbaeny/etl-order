@@ -85,3 +85,9 @@ def recent_orders(days: int = Query(7, ge=1, le=3650, description="How many days
         f"SELECT {ORDER_COLUMNS} FROM orders WHERE order_date BETWEEN ? AND ? ORDER BY order_date DESC",
         (start.isoformat(), today.isoformat()),
     )
+
+
+@app.get("/readyz")
+def readyz():
+    run_query("SELECT 1 FROM orders LIMIT 1")
+    return "ready"
