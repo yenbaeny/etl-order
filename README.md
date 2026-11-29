@@ -77,7 +77,8 @@ pytest.ini                lets `pytest` import etl.py from the project root
 | Missing amounts | 40 blank and 15 N/A | Set to 0 |
 | Currency | 30 blank (2,976 USD, 2,003 EUR) | Blank to USD, EUR * 1.1 |
 | Date format | 4,203 ISO format `YYYY-MM-DD`, 344 as `YYYY/MM/DD`, 462 `NN-NN-YYYY` (256 rows have first field above 12 and none of the second field is above 12 -> likely the first field is the day) | Parsed to ISO 8601 format (`YYYY-MM-DD`), 1 row dropped due to it being not a real date (`2026-02-29`) |
-| Result | 5,009 read → 4,948 loaded, 61 dropped | Total revenue $2,337,364.74 |
+
+- Result: 5,009 read → 4,948 loaded, 61 dropped, Total revenue $2,337,364.74
 
 ---
 
