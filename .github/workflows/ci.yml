@@ -1,0 +1,32 @@
+name: ci
+on: [push]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run tests
+        run: |
+          pip install -r requirements-dev.txt
+          pytest
+
+      - name: Build image
+        run: docker build -t orders-api .
+
+      - name: Smoke test the container
+        run: |
+          docker run --rm orders-api id
+          docker run -d --name api -p 8000:8000 orders-api
+          sleep 5
+          curl -fsS localhost:8000/healthz
+          curl -fsS localhost:8000/orders/stats | head -c 300
+          echo
+          sleep 30
+          docker inspect --format '{{.State.Health.Status}}' api
+          docker logs api
