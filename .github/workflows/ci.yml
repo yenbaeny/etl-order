@@ -25,7 +25,7 @@ jobs:
           docker run -d --name api -p 8000:8000 orders-api
           sleep 5
           curl -fsS localhost:8000/healthz
-          curl -fsS localhost:8000/orders/stats | head -c 300
+          curl -fsS localhost:8000/orders/stats -o stats.json && head -c 300 stats.json
           echo
           sleep 30
           docker inspect --format '{{.State.Health.Status}}' api
@@ -55,7 +55,10 @@ jobs:
           echo
           curl -fsS localhost:8000/readyz
           echo
-          curl -fsS localhost:8000/orders/stats | head -c 200
+          curl -fsS localhost:8000/orders/stats -o stats.json && head -c 200 stats.json
+          echo
+          curl -fsS localhost:8000/orders/stats -o /dev/null
+          curl -fsS localhost:8000/metrics | grep http_requests_total
       - name: Debug info if anything failed
         if: failure()
         run: |
